@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1711">
+  <meta name="description" content="CraftCircuit 24: a 24-hour hardware and software hackathon by IEEE EMBS BMSIT&M. Walk through a 3D voxel world to explore tracks, the timeline, judging and registration.">
+  <meta property="og:title" content="CraftCircuit 24 | Build past the last block">
+  <meta property="og:description" content="A 24-hour hardware and software build sprint by IEEE EMBS BMSIT&M. 20-21 Feb 2027, Bengaluru.">
+  <meta property="og:image" content="https://craftcircuit-24.vercel.app/voxel-forge-world.png">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://craftcircuit-24.vercel.app/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://craftcircuit-24.vercel.app/">
+  <title>CraftCircuit 24 | IEEE EMBS BMSIT&amp;M</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23b9ff38' d='M4 4h24v24H4z'/%3E%3Cpath fill='%230b1711' d='M10 10h12v12H10z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/app.css?v=86">
+</head>
+<body class="booting">
+  <a class="skip-link" href="#content">Skip to content</a>
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div id="track" aria-hidden="true"></div>
+  <div class="bar bar-top" aria-hidden="true"></div><div class="bar bar-bottom" aria-hidden="true"></div>
+  <div id="fx-flash" aria-hidden="true"></div>
+
+  <header class="hud-top">
+    <a class="brand" href="#ch-spawn" data-go="0"><i aria-hidden="true"></i><span>CRAFTCIRCUIT<sup>24</sup></span></a>
+
+    <div class="tools">
+      <button type="button" id="btn-sound" aria-pressed="false" title="Toggle sound"><span aria-hidden="true">♪</span> <em>Sound off</em></button>
+      <button type="button" id="btn-quality" aria-pressed="false" title="Toggle low graphics mode"><span aria-hidden="true">◧</span> <em>Quality: auto</em></button>
+    </div>
+  </header>
+  <div class="progress" aria-hidden="true"><i></i></div>
+  <div class="xp" aria-hidden="true"><i></i><b>24</b></div>
+  <nav class="hotbar" id="hotbar" aria-label="Sections (keys 1-8)"><button type="button" data-go="0" aria-label="Home"><img class="ic" alt="" width="44" height="44"><kbd aria-hidden="true">1</kbd><span class="nm" aria-hidden="true">Home</span></button><button type="button" data-go="1" aria-label="About"><img class="ic" alt="" width="44" height="44"><kbd aria-hidden="true">2</kbd><span class="nm" aria-hidden="true">About</span></button><button type="button" data-go="2" aria-label="Tracks"><img class="ic" alt="" width="44" height="44"><kbd aria-hidden="true">3</kbd><span class="nm" aria-hidden="true">Tracks</span></button><button type="button" data-go="3" aria-label="Process"><img class="ic" alt="" width="44" height="44"><kbd aria-hidden="true">4</kbd><span class="nm" aria-hidden="true">Process</span></button><button type="button" data-go="4" aria-label="Schedule"><img class="ic" alt="" width="44" height="44"><kbd aria-hidden="true">5</kbd><span class="nm" aria-hidden="true">Schedule</span></button><button type="button" data-go="5" aria-label="Ideas"><img class="ic" alt="" width="44" height="44"><kbd aria-hidden="true">6</kbd><span class="nm" aria-hidden="true">Ideas</span></button><button type="button" data-go="6" aria-label="Venue"><img class="ic" alt="" width="44" height="44"><kbd aria-hidden="true">7</kbd><span class="nm" aria-hidden="true">Venue</span></button><button type="button" data-go="7" aria-label="Register"><img class="ic" alt="" width="44" height="44"><kbd aria-hidden="true">8</kbd><span class="nm" aria-hidden="true">Register</span></button></nav>
+
+
+
+
+  <div class="loader" id="loader" role="status" aria-label="Loading CraftCircuit 24">
+    <canvas id="ld-title" aria-hidden="true"></canvas>
+    <div class="ld-row" aria-hidden="true"><div class="ld-bar"><i></i></div><b class="ld-pct">0%</b></div>
+  </div>
+  <script>
+  (function () {
+    var G = { C: '01110 10001 10000 10000 10000 10001 01110', R: '11110 10001 10001 11110 10100 10010 10001', A: '01110 10001 10001 11111 10001 10001 10001', F: '11111 10000 10000 11110 10000 10000 10000', T: '11111 00100 00100 00100 00100 00100 00100', I: '01110 00100 00100 00100 00100 00100 01110', U: '10001 10001 10001 10001 10001 10001 01110', '2': '01110 10001 00001 00010 00100 01000 11111', '4': '00010 00110 01010 10010 11111 00010 00010', ' ': '00000 00000 00000 00000 00000 00000 00000' };
+    var text = 'CRAFTCIRCUIT 24', cv = document.getElementById('ld-title'), bar = document.querySelector('.ld-bar i'), pct = document.querySelector('.ld-pct'), box = document.getElementById('loader');
+    if (!cv || !box) return;
+    function draw() {
+      var dpr = Math.min(window.devicePixelRatio || 1, 2), cols = text.length * 6 - 1;
+      var s = Math.max(2, Math.floor(Math.min(innerWidth * 0.86, 900) * dpr / cols));
+      cv.width = cols * s; cv.height = 7 * s; cv.style.width = (cv.width / dpr) + 'px'; cv.style.height = (cv.height / dpr) + 'px';
+      var x = cv.getContext('2d'); x.fillStyle = '#fff';
+      for (var i = 0; i < text.length; i++) {
+        var rows = G[text[i]].split(' ');
+        for (var r = 0; r < 7; r++) for (var c = 0; c < 5; c++) if (rows[r][c] === '1') x.fillRect((i * 6 + c) * s, r * s, s, s);
+      }
+    }
+    draw(); addEventListener('resize', draw);
+    var target = 0, shown = 0, finished = false, t0 = performance.now();
+    var last = performance.now();
+    function tick() {
+      if (!box.isConnected) return;
+      var nowT = performance.now(), dt = Math.min(0.5, (nowT - last) / 1000); last = nowT;
+      var creep = Math.min(88, 4 + (performance.now() - t0) / 220); // never looks stuck while assets download
+      var goal = finished ? 100 : Math.max(target, Math.min(creep, target + 12));
+      shown += (goal - shown) * (1 - Math.exp(-dt * 7));
+      if (goal - shown < 0.3) shown = goal;
+      var v = Math.round(shown); bar.style.width = shown + '%'; pct.textContent = v + '%';
+      if (finished && shown >= 100) { setTimeout(function () { box.classList.add('out'); setTimeout(function () { box.remove(); }, 480); }, 220); return; }
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+    window.ccLoad = { set: function (p) { if (p > target) target = Math.min(p, 99); }, done: function () { finished = true; } };
+  })();
+  </script>
+  <div class="hint" id="hint" aria-hidden="true"><span></span>Scroll to explore</div>
+  <div class="tip" id="tip" hidden></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"><small hidden></small><b></b></div>
+  <div class="sr-only" id="live" aria-live="polite"></div>
+
+  <main id="content">
+    <section class="panel active" id="ch-spawn" data-ch="0" aria-labelledby="t0">
+      <p class="kicker">IEEE EMBS · BMSIT&amp;M presents</p>
+      <h1 id="t0" class="logo"><span>CRAFT</span>CIRCUIT<b>24</b></h1>
+      <p class="lead">A 24-hour hardware and software hackathon for student builders, organised by IEEE EMBS BMSIT&amp;M.</p>
+      <dl class="facts">
+        <div><dt>Date</dt><dd>20–21 Feb 2027</dd></div>
+        <div><dt>Format</dt><dd>24-hour build sprint</dd></div>
+        <div><dt>Teams</dt><dd>2–4 members</dd></div>
+        <div><dt>Venue</dt><dd>BMSIT&amp;M, Bengaluru</dd></div>
+      </dl>
+      <div class="row">
+        <button class="btn primary" type="button" data-go="1">Explore ↓</button>
+        <button class="btn" type="button" data-register>Register</button>
+        <button class="btn" id="open-voxel-game" type="button">Play Blockworld</button>
+      </div>
+      <p class="tiny">Scroll, swipe, or use ← → and keys 1–8 to move between sections.</p>
+    </section>
+
+    <section class="panel" id="ch-village" data-ch="1" aria-labelledby="t1" inert>
+      <p class="kicker">01 · About</p>
+      <h2 id="t1">Built to ship, not to pitch.</h2>
+      <p>CraftCircuit 24 is a focused, overnight build event for students who would rather ship than speculate. Choose a real problem, combine code and components, and leave with a demo that works.</p>
+      <ul class="pillars">
+        <li><b>Find a problem worth solving</b><span>Start from a real user and a real constraint.</span></li>
+        <li><b>Build the smallest working version</b><span>One loop that runs end to end beats a feature list.</span></li>
+        <li><b>Test, learn, and demo live</b><span>Show a working change in front of the judges.</span></li>
+      </ul>
+    </section>
+
+    <section class="panel" id="ch-biomes" data-ch="2" aria-labelledby="t2" inert>
+      <p class="kicker">02 · Tracks</p>
+      <h2 id="t2">Three tracks. One open brief.</h2>
+      <div class="tabs" role="group" aria-label="Tracks">
+        <button type="button" class="tab" data-track="0" aria-pressed="true">Human systems</button>
+        <button type="button" class="tab" data-track="1" aria-pressed="false">Living machines</button>
+        <button type="button" class="tab" data-track="2" aria-pressed="false">Open frontier</button>
+      </div>
+      <article class="card" data-track-card="0">
+        <h3>Human systems</h3>
+        <p>Accessible care, assistive devices, biosensing, wellbeing, and tools that help people thrive.</p>
+        <ul class="tags"><li>Health-tech</li><li>Assistive systems</li><li>Bio-instrumentation</li></ul>
+      </article>
+      <article class="card" data-track-card="1" hidden>
+        <h3>Living machines</h3>
+        <p>Connected devices, robotics, embedded intelligence, and hardware that responds to the world.</p>
+        <ul class="tags"><li>IoT</li><li>Robotics</li><li>Edge AI</li></ul>
+      </article>
+      <article class="card" data-track-card="2" hidden>
+        <h3>Open frontier</h3>
+        <p>A wildcard track for bold tools, civic ideas, climate solutions, creative tech, and the hard-to-label.</p>
+        <ul class="tags"><li>Open innovation</li><li>Climate</li><li>Future interfaces</li></ul>
+      </article>
+      <p class="tiny">Select a track here or choose a portal in the scene. The strongest projects often cross more than one.</p>
+    </section>
+
+    <section class="panel" id="ch-night" data-ch="3" aria-labelledby="t3" inert>
+      <p class="kicker">03 · Process</p>
+      <h2 id="t3">From signal to working demo.</h2>
+      <div class="tabs" role="group" aria-label="Build phases">
+        <button type="button" class="tab" data-phase="0" aria-pressed="true">Sense</button>
+        <button type="button" class="tab" data-phase="1" aria-pressed="false">Think</button>
+        <button type="button" class="tab" data-phase="2" aria-pressed="false">Respond</button>
+      </div>
+      <article class="card" data-phase-card="0">
+        <h3>Wire the senses.</h3>
+        <p>Start with one signal from the real world. A sensor, switch, camera, or wearable turns the problem into data you can act on.</p>
+        <ul class="bullets"><li>Choose one meaningful input</li><li>Get a stable reading first</li><li>Design for the real environment</li></ul>
+      </article>
+      <article class="card" data-phase-card="1" hidden>
+        <h3>Give it a brain.</h3>
+        <p>Shape the signal into a decision. Keep the logic small, observable, and useful enough to test before midnight.</p>
+        <ul class="bullets"><li>Make the state visible</li><li>Handle the messy edge cases</li><li>Run the whole loop locally</li></ul>
+      </article>
+      <article class="card" data-phase-card="2" hidden>
+        <h3>Make the world respond.</h3>
+        <p>Close the loop with one unmistakable outcome. The final demo should show a person, a problem, and a working change.</p>
+        <ul class="bullets"><li>Tell one clear user story</li><li>Show proof, not slides</li><li>Leave room for the next build</li></ul>
+      </article>
+      <p class="tiny">Select a phase here or on the pedestals in the scene.</p>
+    </section>
+
+    <section class="panel wide" id="ch-raid" data-ch="4" aria-labelledby="t4" inert>
+      <p class="kicker">04 · Schedule &amp; judging</p>
+      <h2 id="t4">The 24 hours, mapped out.</h2>
+      <p>Walk up to a Boomling, or select one, to reveal the schedule and judging details. Prefer not to? Use the button below.</p>
+      <div class="vaults">
+        <article class="vault locked" data-vault="0" aria-labelledby="v0">
+          <div class="lock" aria-hidden="true"><b>🔒</b> Locked — reveal with a Boomling</div>
+          <h3 id="v0">Schedule</h3>
+          <ol class="timeline">
+            <li><time>09:00</time> Check-in — opening brief, track reveal, team setup</li>
+            <li><time>11:00</time> Build begins — workstations open, mentors start rounds</li>
+            <li><time>17:00</time> First checkpoint — problem, user and proof-of-concept review</li>
+            <li><time>00:00</time> Midnight clinic — debugging help and a surprise mini-challenge</li>
+            <li><time>07:00</time> Demo lock — final testing, story polish, submission freeze</li>
+            <li><time>09:00</time> Final showcase — live demos, judging, awards, closing</li>
+          </ol>
+          <div class="countdown" data-event-date="2027-02-20T09:00:00+05:30">
+            <small>Starts in</small>
+            <span><b data-days>000</b>d <b data-hours>00</b>h <b data-minutes>00</b>m</span>
+          </div>
+        </article>
+        <article class="vault locked" data-vault="1" aria-labelledby="v1">
+          <div class="lock" aria-hidden="true"><b>🔒</b> Locked — reveal with a Boomling</div>
+          <h3 id="v1">Judging &amp; perks</h3>
+          <ul class="bullets">
+            <li>Problem clarity</li><li>Technical execution</li><li>Originality</li><li>Real-world usefulness</li><li>Quality of the working demo</li>
+          </ul>
+          <p class="tiny">Free entry · limited slots · dinner + breakfast included · teams of 2–4</p>
+        </article>
+      </div>
+      <div class="row">
+        <button class="btn" type="button" id="btn-detonate">Reveal with a Boomling</button>
+        <button class="btn ghost" type="button" id="btn-unlock-all">Show all details</button>
+      </div>
+    </section>
+
+    <section class="panel" id="ch-forge" data-ch="5" aria-labelledby="t5" inert>
+      <p class="kicker">05 · Idea generator</p>
+      <h2 id="t5">Need a project idea?</h2>
+      <p>Combine a problem area, a technology and a constraint to get a focused 24-hour build brief. It runs in your browser; nothing is uploaded.</p>
+      <form id="idea-form" class="forge">
+        <label>I want to improve
+          <select name="domain"><option>campus life</option><option>personal health</option><option>accessibility</option><option>urban mobility</option><option>climate resilience</option></select>
+        </label>
+        <label>using
+          <select name="tech"><option>edge AI</option><option>low-cost sensors</option><option>computer vision</option><option>wearables</option><option>voice interfaces</option></select>
+        </label>
+        <label>with one constraint
+          <select name="constraint"><option value="work without internet">works without internet</option><option value="cost under ₹1,000">costs under ₹1,000</option><option value="fit in a pocket">fits in a pocket</option><option value="use no screen">uses no screen</option><option value="serve a first-time user">serves a first-time user</option></select>
+        </label>
+        <button class="btn primary" type="submit" id="forge-go">Generate brief</button>
+      </form>
+      <div class="brief" id="idea-output" hidden>
+        <p class="tiny">BUILD BRIEF <span id="idea-seed"></span></p>
+        <h3 id="idea-name"></h3>
+        <p id="idea-description"></p>
+        <p class="tags"><span id="idea-user"></span><span id="idea-proof"></span></p>
+        <button class="btn small" type="button" id="copy-idea">Copy brief</button>
+      </div>
+    </section>
+
+    <section class="panel" id="ch-camp" data-ch="6" aria-labelledby="t6" inert>
+      <p class="kicker">06 · Venue &amp; FAQ</p>
+      <h2 id="t6">Before you register.</h2>
+      <p class="venue"><b>BMS Institute of Technology &amp; Management</b>, Avalahalli, Doddaballapur Main Road, Bengaluru · 13.1347° N, 77.5676° E. Bring a laptop, chargers, components, and the stubborn belief that it can work.</p>
+      <div class="faq" role="group" aria-label="Frequently asked questions">
+        <button type="button" class="tab" data-faq="0" aria-pressed="true">Who can join?</button>
+        <button type="button" class="tab" data-faq="1" aria-pressed="false">Need a team?</button>
+        <button type="button" class="tab" data-faq="2" aria-pressed="false">What to bring?</button>
+        <button type="button" class="tab" data-faq="3" aria-pressed="false">Start early?</button>
+        <button type="button" class="tab" data-faq="4" aria-pressed="false">Judging?</button>
+      </div>
+      <p class="answer" data-faq-ans="0">Students from any discipline who are curious about building technology. Mixed-skill teams are encouraged; prior hackathon experience is not required.</p>
+      <p class="answer" data-faq-ans="1" hidden>No. Register solo and join the on-site team formation mixer. Final teams must have 2 to 4 members.</p>
+      <p class="answer" data-faq-ans="2" hidden>A laptop, charger, student ID, reusable water bottle, any specialist hardware you need, and comfortable layers for the overnight build.</p>
+      <p class="answer" data-faq-ans="3" hidden>You may research and assemble reusable tools, but the project itself must begin after the opening brief. All teams declare prior work.</p>
+      <p class="answer" data-faq-ans="4" hidden>Judges look for problem clarity, technical execution, originality, real-world usefulness, and the quality of the working demo.</p>
+      <p class="tiny">Select a question here or on the signposts in the scene.</p>
+    </section>
+
+    <section class="panel screen" id="ch-portal" data-ch="7" aria-labelledby="t7" inert>
+      <p class="kicker">Applications close 07 Feb 2027</p>
+      <h2 id="t7">Register your team</h2>
+      <p>You made it through. Claim a place for your team; registration takes less than two minutes.</p>
+      <form id="reg-form">
+        <label>Full name<input name="name" autocomplete="name" maxlength="100" required></label>
+        <label>Email address<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
+        <label>College / institution<input name="college" autocomplete="organization" maxlength="160" required></label>
+        <label>How are you joining?<select name="team"><option>I have a team</option><option>I need teammates</option></select></label>
+        <button class="btn primary big" type="submit">Reserve my place</button>
+      </form>
+      <div class="done" id="reg-done" hidden><b>✓</b><h3>You're on the build list.</h3><p>We saved your demo registration on this device.</p><button class="btn" type="button" id="reg-again">Register another team</button></div>
+      <p class="tiny">Free entry · limited slots · dinner + breakfast included. Details are saved only in this browser (demo).</p>
+      <p class="links"><a href="mailto:embs@bmsit.in">embs@bmsit.in</a> · <button type="button" class="linkish" data-go="0">Back to the start ↑</button></p>
+    </section>
+  </main>
+
+  <section class="voxel-game" id="voxel-game" aria-label="Playable voxel sandbox" hidden>
+    <canvas id="voxel-game-canvas" aria-label="First-person voxel building game"></canvas>
+    <div class="voxel-game-shade"></div>
+    <div class="voxel-game-menu" id="voxel-game-menu">
+      <p>CRAFTCIRCUIT // PLAYABLE WORLD</p>
+      <h2>BLOCKWORLD</h2>
+      <p>Explore the island, mine blocks, and build anything you can before the next checkpoint.</p>
+      <button class="game-start" id="voxel-game-start" type="button"><span>▶</span> Enter game</button>
+      <div class="voxel-game-keys" aria-label="Game controls">
+        <span><kbd>W A S D</kbd> MOVE</span><span><kbd>SPACE</kbd> JUMP</span><span><kbd>MOUSE</kbd> LOOK</span><span><kbd>L/R · Q/E</kbd> BREAK / PLACE</span><span><kbd>1–5</kbd> BLOCKS</span><span><kbd>ESC</kbd> PAUSE</span>
+      </div>
+    </div>
+    <button class="voxel-game-exit" id="voxel-game-exit" type="button" aria-label="Exit Blockworld">EXIT WORLD ×</button>
+    <div class="voxel-game-hud" aria-hidden="true">
+      <div class="voxel-game-stat"><span>BLOCKS MINED</span><strong id="voxel-game-score">000</strong></div>
+      <div class="voxel-game-crosshair"><i></i><i></i></div>
+      <div class="voxel-game-message" id="voxel-game-message">CLICK TO RESUME</div>
+      <div class="voxel-game-hotbar" id="voxel-game-hotbar">
+        <button class="active" type="button" data-block="grass" aria-label="Select grass block"><kbd>1</kbd><img src="assets/kenney/tiles/grass_top.png" alt=""></button>
+        <button type="button" data-block="dirt" aria-label="Select dirt block"><kbd>2</kbd><img src="assets/kenney/tiles/dirt.png" alt=""></button>
+        <button type="button" data-block="stone" aria-label="Select stone block"><kbd>3</kbd><img src="assets/kenney/tiles/stone.png" alt=""></button>
+        <button type="button" data-block="wood" aria-label="Select wood block"><kbd>4</kbd><img src="assets/kenney/tiles/trunk_side.png" alt=""></button>
+        <button type="button" data-block="leaves" aria-label="Select leaves block"><kbd>5</kbd><img src="assets/kenney/tiles/leaves.png" alt=""></button>
+      </div>
+      <div class="voxel-game-touch" aria-label="Touch game controls">
+        <div><button type="button" data-touch="KeyW">▲</button><button type="button" data-touch="KeyA">◀</button><button type="button" data-touch="KeyS">▼</button><button type="button" data-touch="KeyD">▶</button></div>
+        <div><button type="button" data-action="jump">JUMP</button><button type="button" data-action="break">MINE</button><button type="button" data-action="place">PLACE</button></div>
+      </div>
+    </div>
+  </section>
+
+  <noscript><p class="noscript">CraftCircuit 24 · 20–21 Feb 2027 · BMSIT&amp;M, Bengaluru. Enable JavaScript to walk the 3D world. Contact: embs@bmsit.in</p></noscript>
+  <script src="vendor/three.min.js?v=1601"></script>
+  <script src="game.js?v=5"></script>
+  <script type="module" src="js/main.js?v=86"></script>
+</body>
+</html>
