@@ -18,4 +18,10 @@ branding are used.
 
 ## Fonts
 
-No web fonts are loaded; the UI uses the visitor's system monospace and sans-serif fonts.
+- [Monocraft](https://github.com/IdreesInc/Monocraft) by Idrees Hassan — a Minecraft-style pixel
+  font used for the UI text, licensed under the SIL Open Font License 1.1. The font files
+  (`dist/fonts/Monocraft.ttf`, `dist/fonts/Monocraft-Bold.ttf`) are self-hosted; the license is
+  included at `dist/fonts/Monocraft-LICENSE.txt`.
+
+The large section headlines are drawn from an original bitmap pixel font generated in code
+(`dist/js/pixelfont.js`). No Minecraft game files or Mojang branding are used.

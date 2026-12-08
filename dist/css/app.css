@@ -1,11 +1,15 @@
+/* Minecraft-style pixel font (Monocraft, self-hosted, OFL). 700–900 map to the bold file for crisp pixels. */
+@font-face { font-family: "Monocraft"; src: url("../fonts/Monocraft.ttf") format("truetype"); font-weight: 400 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "Monocraft"; src: url("../fonts/Monocraft-Bold.ttf") format("truetype"); font-weight: 700 900; font-style: normal; font-display: swap; }
+
 :root {
   --ink: #0d0816; --plum: #170f24; --plum2: #241838; --edge: #07040d; --line: #4a3a6a;
   --lime: #b9ff38; --pink: #ff9fd0; --violet: #a66bff; --text: #ece7f5; --mute: #a79bc0;
-  --mono: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
+  --mono: "Monocraft", ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
   --pixel: var(--mono);
-  --sans: system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --sans: "Monocraft", system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
-* { box-sizing: border-box; }
+* { box-sizing: border-box; font-synthesis: none; }
 html, body { margin: 0; }
 body { background: #0d0816; color: var(--text); font: 15px/1.6 var(--sans); overflow-x: hidden; -webkit-tap-highlight-color: transparent; }
 button { font: inherit; color: inherit; }
