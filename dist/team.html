@@ -11,9 +11,18 @@
   <style>
     /* ---- Team page: standalone, same voxel/pixel theme as the main site ---- */
     body.team { overflow-x: hidden; min-height: 100svh; background:
-      radial-gradient(120% 80% at 50% -10%, rgba(166,107,255,.18), transparent 60%),
-      linear-gradient(#0a1030 0, #1b2a52 42%, #1c3f2a 42%, #112a1b 64%, #0d0816 100%);
+      radial-gradient(130% 75% at 50% -20%, rgba(166, 107, 255, .22), transparent 55%),
+      radial-gradient(80% 55% at 86% 6%, rgba(185, 255, 56, .08), transparent 60%),
+      linear-gradient(180deg, #121a3e 0%, #171340 32%, #120d2c 62%, #0d0816 100%);
       background-attachment: fixed; }
+    /* subtle voxel grid, fading out below the hero */
+    body.team::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, .03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, .03) 1px, transparent 1px);
+      background-size: 34px 34px;
+      -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, .6), transparent 65%);
+      mask-image: linear-gradient(180deg, rgba(0, 0, 0, .6), transparent 65%); }
     .team-wrap { width: min(1080px, calc(100% - 32px)); margin: 0 auto; padding: 22px 0 60px; }
 
     .team-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0 26px; flex-wrap: wrap; }
