@@ -19,7 +19,9 @@ const goToChapter = (i) => {
     document.querySelectorAll('.panel')[i]?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
     return;
   }
-  scrollTo({ top: CHAPTERS[i].at * maxScroll(), behavior: reduced ? 'auto' : 'smooth' });
+  const destY = CHAPTERS[i].at * maxScroll();
+  autoPokeDir(destY - scrollY);
+  scrollTo({ top: destY, behavior: reduced ? 'auto' : 'smooth' });
   wake();
 };
 readScroll();
@@ -29,6 +31,52 @@ ui.bind({
   goTo: goToChapter,
 });
 addEventListener('scroll', () => { readScroll(); $('#hint')?.classList.add('gone'); wake(); }, { passive: true });
+
+// ---- Auto-scroll -----------------------------------------------------------------
+// One scroll nudge starts a gentle, continuous auto-scroll in that direction; scrolling
+// (or arrowing) the other way flips it. Any active input pauses it and it resumes shortly
+// after the input stops. It halts at the very top/bottom and is off for reduced-motion users.
+const AUTO_SPEED = 85;        // px per second
+const AUTO_RESUME = 1000;     // ms the input must be idle before auto-scroll resumes
+let autoDir = 0;              // -1 up, +1 down, 0 idle
+let autoPauseUntil = 0;       // paused while performance.now() < this
+let autoAcc = 0, autoLast = 0, autoRunning = false;
+function autoPokeDir(delta) {
+  if (reduced) return;
+  if (delta > 0) autoDir = 1; else if (delta < 0) autoDir = -1;
+  autoPauseUntil = performance.now() + AUTO_RESUME;
+  if (!autoRunning && autoDir !== 0) { autoRunning = true; autoLast = performance.now(); requestAnimationFrame(autoTick); }
+}
+function autoTick(now) {
+  const dt = Math.min(0.05, (now - autoLast) / 1000); autoLast = now;
+  if (autoDir === 0 || reduced) { autoRunning = false; return; }
+  if (now >= autoPauseUntil && !document.hidden) {
+    const y = scrollY, m = maxScroll();
+    const canMove = (autoDir > 0 && y < m - 0.5) || (autoDir < 0 && y > 0.5);
+    if (!canMove) { autoRunning = false; return; }   // reached an edge; wait for the next nudge
+    autoAcc += AUTO_SPEED * dt * autoDir;
+    const step = autoAcc | 0;                         // whole pixels, truncated toward zero
+    if (step !== 0) { autoAcc -= step; scrollBy(0, step); wake(); }
+  }
+  requestAnimationFrame(autoTick);
+}
+addEventListener('wheel', (e) => { if (e.ctrlKey) return; autoPokeDir(e.deltaY); }, { passive: true });
+let autoTouchY = null;
+addEventListener('touchstart', (e) => { autoTouchY = e.touches[0] ? e.touches[0].clientY : null; autoPauseUntil = performance.now() + AUTO_RESUME; }, { passive: true });
+addEventListener('touchmove', (e) => {
+  if (!e.touches[0]) return;
+  const y = e.touches[0].clientY;
+  if (autoTouchY != null) { const d = autoTouchY - y; if (Math.abs(d) > 1) autoPokeDir(d); }
+  autoTouchY = y;
+}, { passive: true });
+addEventListener('touchend', () => { autoTouchY = null; autoPauseUntil = performance.now() + AUTO_RESUME; }, { passive: true });
+addEventListener('keydown', (e) => {
+  if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.target.closest && e.target.closest('input, select, textarea')) return;
+  const k = e.key;
+  if (k === 'ArrowDown' || k === 'PageDown' || k === ' ' || k === 'Spacebar' || k === 'End') autoPokeDir(1);
+  else if (k === 'ArrowUp' || k === 'PageUp' || k === 'Home') autoPokeDir(-1);
+});
 
 const legacyHashes = new Map([
   ['#top', 0], ['#about', 1], ['#tracks', 2], ['#journey', 3],
