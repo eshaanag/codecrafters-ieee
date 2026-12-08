@@ -23,7 +23,7 @@ export const CHAPTERS = [
   { id: 'spawn', name: 'Home', from: 0.0, to: 0.095, at: 0.03 },
   { id: 'village', name: 'About', from: 0.1, to: 0.215, at: 0.14 },
   { id: 'biomes', name: 'Tracks', from: 0.225, to: 0.335, at: 0.245 },
-  { id: 'night', name: 'Process', from: 0.345, to: 0.44, at: 0.355 },
+  { id: 'night', name: 'Experience', from: 0.345, to: 0.44, at: 0.355 },
   { id: 'raid', name: 'Schedule', from: 0.46, to: 0.655, at: 0.5 },
   { id: 'forge', name: 'Ideas', from: 0.775, to: 0.845, at: 0.79 },
   { id: 'camp', name: 'Venue', from: 0.85, to: 0.935, at: 0.865 },

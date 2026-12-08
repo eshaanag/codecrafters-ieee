@@ -13,8 +13,8 @@ const chapterNear = (z) => {
   CHAPTERS.forEach((c, i) => { const d = Math.abs(z - zOf(i)); if (d < bd) { bd = d; best = i; } });
   return best;
 };
-const TRACK_COLORS = [0xa066ff, 0xff66d9, 0x6699ff];
-const PHASE_COLORS = [0xff8a4a, 0xb9ff38, 0x61e7cf];
+const TRACK_COLORS = [0xff66d9, 0x6699ff];
+const PHASE_COLORS = [0xff8a4a, 0xb9ff38, 0x61e7cf, 0xffd34a];
 
 export function createProps(ctx) {
   const { scene, actorMat, particles, sfx, ui, terrain, env, reduced, skins } = ctx;
@@ -126,7 +126,7 @@ export function createProps(ctx) {
   // ---- Gate --------------------------------------------------------------------
   if (out.gate) {
     const g = addGroup(0);
-    const label = createLabel('CRAFTCIRCUIT 24', { scale: 1.6 });
+    const label = createLabel('BIOSPRINT 2027', { scale: 1.6 });
     label.position.set(out.gate.x, 12.6, out.gate.z);
     g.add(label);
     const hb = hitBox(out.gate.w + 1, 10, 1.4, out.gate.x, 6.5, out.gate.z);
@@ -142,8 +142,8 @@ export function createProps(ctx) {
   const wispSets = [];
   let selectedTrack = -1;
   const makePortal = (tint, power) => { const m = makePortalMaterial(tint, power); return { m, u: m.uniforms }; };
-  const PORTAL_TINTS = [[1, 1, 1], [1.35, 0.6, 1.15], [0.6, 0.78, 1.4]];
-  const trackLabels = ['Human systems', 'Living machines', 'Open frontier'];
+  const PORTAL_TINTS = [[1.35, 0.6, 1.15], [0.6, 0.78, 1.4]];
+  const trackLabels = ['Hardware', 'Software'];
   out.portals.forEach((p) => {
     const g = addGroup(2);
     const { m, u } = makePortal(PORTAL_TINTS[p.i], 0.8);
@@ -173,7 +173,7 @@ export function createProps(ctx) {
   // ---- Pedestals (build path) --------------------------------------------------
   const lamps = [];
   let lit = -1;
-  const phaseNames = ['Sense', 'Think', 'Respond'];
+  const phaseNames = ['Discover', 'Design', 'Develop', 'Demonstrate'];
   out.pedestals.forEach((p) => {
     const g = addGroup(3);
     const mat = new T.MeshBasicMaterial({ color: 0x20302a, fog: true });
@@ -259,6 +259,7 @@ export function createProps(ctx) {
 
   // ---- Forge -------------------------------------------------------------------
   let item = null;
+  /* TEMPORARILY DISABLED — idea generator 3D table/label (restore by removing these comment markers):
   if (out.table) {
     const g = addGroup(5);
     const label = createLabel('Idea generator', { color: '#ffd34a', scale: 0.9 });
@@ -284,6 +285,7 @@ export function createProps(ctx) {
     scene.add(hb);
     target(hb, 'Idea generator', 5, () => { sfx.play('door'); ui.focusForge(); });
   }
+  */
   function forged(name) {
     if (!item) return;
     item.visible = true; item.userData.label.visible = true;
@@ -304,7 +306,7 @@ export function createProps(ctx) {
       particles.emit(out.camp.x, out.camp.y + 1.2, out.camp.z, 26, [0xffb43a, 0xff6a1a, 0xffe08a], 1.8, 0.1, 5.5);
     });
   }
-  const signWords = ['Who', 'Team', 'Bring', 'Start', 'Judges'];
+  const signWords = ['Who', 'Team', 'Tracks', 'Prize', 'Hours', 'Domains', 'Venue'];
   const signPulse = [];
   out.signs.forEach((s) => {
     const g = addGroup(6);

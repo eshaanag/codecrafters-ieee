@@ -209,17 +209,17 @@ export function createUI({ reduced }) {
 
   // ----- idea forge ------------------------------------------------------------------
   const ideas = {
-    'campus life': { names: ['Campus Pulse', 'QuietSpace', 'FlowFoundry'], users: 'For students and campus teams', actions: ['find underused spaces in real time', 'reduce queues and wasted trips', 'make shared facilities easier to navigate'] },
-    'personal health': { names: ['Vital Pocket', 'NudgeNode', 'PulsePatch'], users: 'For people building healthier routines', actions: ['spot a useful pattern before it becomes a problem', 'turn passive signals into one clear action', 'make daily health feedback less overwhelming'] },
-    accessibility: { names: ['OpenPath', 'SenseBridge', 'Access Beacon'], users: 'For people with diverse access needs', actions: ['translate an environmental barrier into a timely cue', 'make a common task possible through another sense', 'reduce dependence on inaccessible interfaces'] },
-    'urban mobility': { names: ['RouteRoot', 'MoveSignal', 'StreetSense'], users: 'For everyday city commuters', actions: ['make the safest next move obvious', 'surface local mobility friction as it happens', 'help travelers adapt when routes change'] },
-    'climate resilience': { names: ['TerraNode', 'ClimateCraft', 'GreenGrid'], users: 'For neighborhoods and resource-conscious teams', actions: ['make invisible waste measurable', 'detect a local environmental risk early', 'turn small resource decisions into visible feedback'] },
+    'patient monitoring': { names: ['VitalTrace', 'CareSignal', 'PulseWard'], users: 'For clinicians and remote patients', actions: ['flag a deteriorating vital sign early', 'turn continuous readings into one clear alert', 'keep remote patients connected to their care team'] },
+    diagnostics: { names: ['BioDetect', 'RapidAssay', 'DiagnoKit'], users: 'For point-of-care and rural health workers', actions: ['bring a lab test closer to the patient', 'make a screening result readable without a specialist', 'cut the wait between sample and result'] },
+    'assistive care': { names: ['MobilAid', 'RehabLoop', 'AssistBridge'], users: 'For patients in rehabilitation and daily care', actions: ['restore an everyday movement or task', 'guide a recovery routine at home', 'reduce dependence on constant supervision'] },
+    'medical imaging': { names: ['ScanSight', 'ImageSense', 'PixelPath'], users: 'For radiologists and diagnostic teams', actions: ['highlight a region worth a closer look', 'speed up a routine image review', 'make scan findings easier to compare'] },
+    'health data': { names: ['HealthGraph', 'RecordLink', 'DataVitals'], users: 'For hospitals and care coordinators', actions: ['turn scattered records into one timeline', 'surface a risk pattern across patients', 'make clinical data safe and easy to act on'] },
   };
   let brief = '';
   const form = $('#idea-form');
   const out = $('#idea-output');
   const hashSeed = (v) => [...v].reduce((s, c) => ((s << 5) - s + c.charCodeAt(0)) | 0, 0);
-  form.addEventListener('submit', (e) => {
+  if (form) form.addEventListener('submit', (e) => {
     e.preventDefault();
     const { domain, tech, constraint } = form;
     const seed = Math.abs(hashSeed(`${domain.value}${tech.value}${constraint.value}${Date.now()}`));
@@ -227,7 +227,7 @@ export function createUI({ reduced }) {
     const name = bank.names[seed % bank.names.length];
     const action = bank.actions[(seed >> 2) % bank.actions.length];
     const proof = ['Prototype proof: complete one real user journey', 'Prototype proof: compare before-and-after time', 'Prototype proof: validate with five users'][seed % 3];
-    const description = `Create a ${tech.value} prototype that helps ${action}. It must ${constraint.value}, so the first version stays focused enough to build and test within 24 hours.`;
+    const description = `Create a ${tech.value} prototype that helps ${action}. It must ${constraint.value}, so the first version stays focused enough to build and test within 36 hours.`;
     $('#idea-seed').textContent = `#${String(seed).slice(0, 6).padStart(6, '0')}`;
     $('#idea-name').textContent = name;
     $('#idea-description').textContent = description;
@@ -237,7 +237,7 @@ export function createUI({ reduced }) {
     out.hidden = false;
     hooks.forged?.(name);
   });
-  $('#copy-idea').addEventListener('click', async (e) => {
+  $('#copy-idea')?.addEventListener('click', async (e) => {
     const btn = e.currentTarget;
     try { await navigator.clipboard.writeText(brief); btn.textContent = 'Copied ✓'; } catch { btn.textContent = 'Copy blocked'; }
     setTimeout(() => { btn.textContent = 'Copy brief'; }, 1600);
@@ -249,7 +249,7 @@ export function createUI({ reduced }) {
   $('#reg-again').addEventListener('click', () => { regForm.hidden = false; regDone.hidden = true; regForm.reset(); });
   regForm.addEventListener('submit', (e) => {
     e.preventDefault();
-    const saved = store.set('craftcircuit-registration', JSON.stringify(Object.fromEntries(new FormData(regForm))));
+    const saved = store.set('biosprint-registration', JSON.stringify(Object.fromEntries(new FormData(regForm))));
     if (!saved) {
       ui.toast('Registration could not be saved. Check browser storage permissions and try again.');
       live.textContent = 'Registration could not be saved on this device.';
@@ -267,7 +267,7 @@ export function createUI({ reduced }) {
       const host = h.closest('.panel');
       const width = Math.max(160, (host ? host.clientWidth : 420) - (logo ? 60 : 112));
       const px = logo ? (narrow ? 3 : 4) : (narrow ? 2 : 3);
-      const text = logo ? 'CRAFTCIRCUIT 24' : h.dataset.text;
+      const text = logo ? 'BIOSPRINT 2027' : h.dataset.text;
       const { canvas } = pixelHeading(text, width, px, logo ? '#b9ff38' : '#ffffff', logo ? '#1d4a14' : '#2a1e44', logo ? 3 : 2);
       canvas.className = 'pix';
       canvas.setAttribute('aria-hidden', 'true');

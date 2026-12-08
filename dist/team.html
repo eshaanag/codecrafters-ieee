@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0d0816">
+  <meta name="description" content="Meet the team behind BIOSPRINT 2027 — the national-level 36-hour biomedical innovation hackathon by IEEE EMBS, BMSIT&M.">
+  <title>Team | BIOSPRINT 2027</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23b9ff38' d='M4 4h24v24H4z'/%3E%3Cpath fill='%230b1711' d='M10 10h12v12H10z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/app.css?v=86">
+  <style>
+    /* ---- Team page: standalone, same voxel/pixel theme as the main site ---- */
+    body.team { overflow-x: hidden; min-height: 100svh; background:
+      radial-gradient(120% 80% at 50% -10%, rgba(166,107,255,.18), transparent 60%),
+      linear-gradient(#0a1030 0, #1b2a52 42%, #1c3f2a 42%, #112a1b 64%, #0d0816 100%);
+      background-attachment: fixed; }
+    .team-wrap { width: min(1080px, calc(100% - 32px)); margin: 0 auto; padding: 22px 0 60px; }
+
+    .team-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0 26px; flex-wrap: wrap; }
+    .team-top .brand { font: 800 15px var(--mono); }
+    .team-top .brand sup { color: var(--lime); font-size: 10px; margin-left: 2px; }
+    .team-back { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; text-decoration: none;
+      background: rgba(13, 8, 22, .72); border: 3px solid var(--edge); box-shadow: inset 0 0 0 2px var(--line);
+      color: var(--text); font: 700 10px var(--mono); text-transform: uppercase; letter-spacing: .08em; }
+    .team-back:hover { color: var(--lime); }
+
+    .team-hero { text-align: center; padding: 18px 0 40px; }
+    .team-hero .kicker { justify-content: center; }
+    .team-hero h1 { font: 900 clamp(46px, 11vw, 104px)/.9 var(--mono); letter-spacing: -.04em; color: #fff;
+      text-shadow: 0 5px 0 #1b3b22, 0 8px 0 rgba(0,0,0,.35); margin: 6px 0 16px; }
+    .team-hero h1 span { color: var(--lime); }
+    .team-hero p { max-width: 640px; margin: 0 auto; color: var(--mute); font-size: 15px; }
+
+    .team-group { margin: 40px 0 0; }
+    .team-group > h2 { font: 800 clamp(18px, 3.4vw, 26px) var(--mono); letter-spacing: .02em; color: #fff;
+      display: inline-flex; align-items: center; gap: 12px; padding-bottom: 12px; }
+    .team-group > h2::before { content: ""; width: 16px; height: 16px; flex: none;
+      background: linear-gradient(135deg, #d9ff7a, var(--lime) 55%, #6fae1c); border: 2px solid var(--edge);
+      box-shadow: inset 2px 2px 0 rgba(255,255,255,.45), inset -2px -2px 0 rgba(0,0,0,.3); }
+
+    .team-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 16px; margin-top: 8px; }
+
+    .member { position: relative; padding: 20px 18px; text-align: center;
+      background: linear-gradient(180deg, rgba(26, 17, 40, .94), rgba(16, 10, 28, .95));
+      border: 4px solid var(--edge); box-shadow: inset 0 0 0 2px #3b2a62, 0 14px 34px rgba(0, 0, 0, .4);
+      transition: transform .18s, box-shadow .18s; }
+    .member:hover { transform: translateY(-4px); box-shadow: inset 0 0 0 2px #5a4388, 0 18px 40px rgba(0,0,0,.5); }
+    .member .avatar { width: 78px; height: 78px; margin: 0 auto 14px; display: grid; place-items: center;
+      border: 3px solid var(--edge); box-shadow: inset 3px 3px 0 rgba(255,255,255,.28), inset -3px -3px 0 rgba(0,0,0,.35);
+      font: 900 24px var(--mono); color: rgba(13,8,22,.8); image-rendering: pixelated; }
+    .member .avatar.a1 { background: linear-gradient(135deg, #d9ff7a, var(--lime) 55%, #6fae1c); }
+    .member .avatar.a2 { background: linear-gradient(135deg, #e3c3ff, var(--violet) 55%, #6a39c0); color: #fff; }
+    .member .avatar.a3 { background: linear-gradient(135deg, #ffd0e8, var(--pink) 55%, #cc5d95); }
+    .member h3 { font: 800 16px var(--mono); color: var(--text); margin: 0 0 4px; }
+    .member .role { font: 700 10px var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--lime); }
+    .member .links { margin-top: 12px; display: flex; justify-content: center; gap: 10px; }
+    .member .links a { font: 700 10px var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--mute); text-decoration: none; }
+    .member .links a:hover { color: var(--lime); }
+    .member.placeholder h3, .member.placeholder .role { opacity: .7; }
+
+    .team-foot { margin-top: 48px; padding-top: 22px; border-top: 2px solid rgba(74, 58, 106, .5); text-align: center; }
+    .team-foot p { color: var(--mute); font: 700 11px var(--mono); text-transform: uppercase; letter-spacing: .07em; }
+    .team-foot a { color: var(--lime); }
+  </style>
+</head>
+<body class="team">
+  <a class="skip-link" href="#team-main">Skip to content</a>
+  <div class="team-wrap">
+    <header class="team-top">
+      <a class="brand" href="index.html"><i aria-hidden="true"></i><span>BIOSPRINT<sup>2027</sup></span></a>
+      <a class="team-back" href="index.html">← Back to site</a>
+    </header>
+
+    <main id="team-main">
+      <section class="team-hero">
+        <p class="kicker">IEEE EMBS · BMSIT&amp;M</p>
+        <h1>THE <span>TEAM</span></h1>
+        <p>The people crafting life's next dimension — the organisers, mentors and volunteers behind BIOSPRINT 2027, the national-level 36-hour biomedical innovation hackathon.</p>
+      </section>
+
+      <!--
+        =====================================================================
+        HOW TO FILL THIS IN
+        - Replace each placeholder .member card's initials, name and role.
+        - Duplicate a .member card to add more people; delete extras you don't need.
+        - Avatar colour: use class a1 (lime), a2 (violet) or a3 (pink) on .avatar.
+        - Swap the avatar initials for a photo with:  <img src="..." alt="">  (it will fill the 78×78 box).
+        - Update the links (LinkedIn / email) or remove the .links block.
+        - Rename or add/remove the .team-group sections (Faculty, Organising Committee, etc.).
+        =====================================================================
+      -->
+
+      <section class="team-group">
+        <h2>Faculty &amp; Mentors</h2>
+        <div class="team-grid">
+          <article class="member placeholder">
+            <div class="avatar a1" aria-hidden="true">??</div>
+            <h3>Member Name</h3>
+            <p class="role">Faculty Coordinator</p>
+            <div class="links"><a href="#">LinkedIn ↗</a></div>
+          </article>
+          <article class="member placeholder">
+            <div class="avatar a2" aria-hidden="true">??</div>
+            <h3>Member Name</h3>
+            <p class="role">Faculty Mentor</p>
+            <div class="links"><a href="#">LinkedIn ↗</a></div>
+          </article>
+          <article class="member placeholder">
+            <div class="avatar a3" aria-hidden="true">??</div>
+            <h3>Member Name</h3>
+            <p class="role">Faculty Mentor</p>
+            <div class="links"><a href="#">LinkedIn ↗</a></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="team-group">
+        <h2>Organising Committee</h2>
+        <div class="team-grid">
+          <article class="member placeholder">
+            <div class="avatar a2" aria-hidden="true">??</div>
+            <h3>Member Name</h3>
+            <p class="role">Organising Lead</p>
+            <div class="links"><a href="#">LinkedIn ↗</a></div>
+          </article>
+          <article class="member placeholder">
+            <div class="avatar a3" aria-hidden="true">??</div>
+            <h3>Member Name</h3>
+            <p class="role">Co-Lead</p>
+            <div class="links"><a href="#">LinkedIn ↗</a></div>
+          </article>
+          <article class="member placeholder">
+            <div class="avatar a1" aria-hidden="true">??</div>
+            <h3>Member Name</h3>
+            <p class="role">Events</p>
+            <div class="links"><a href="#">LinkedIn ↗</a></div>
+          </article>
+          <article class="member placeholder">
+            <div class="avatar a2" aria-hidden="true">??</div>
+            <h3>Member Name</h3>
+            <p class="role">Operations</p>
+            <div class="links"><a href="#">LinkedIn ↗</a></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="team-group">
+        <h2>Core Team</h2>
+        <div class="team-grid">
+          <article class="member placeholder">
+            <div class="avatar a3" aria-hidden="true">??</div>
+            <h3>Member Name</h3>
+            <p class="role">Technical</p>
+            <div class="links"><a href="#">LinkedIn ↗</a></div>
+          </article>
+          <article class="member placeholder">
+            <div class="avatar a1" aria-hidden="true">??</div>
+            <h3>Member Name</h3>
+            <p class="role">Design</p>
+            <div class="links"><a href="#">LinkedIn ↗</a></div>
+          </article>
+          <article class="member placeholder">
+            <div class="avatar a2" aria-hidden="true">??</div>
+            <h3>Member Name</h3>
+            <p class="role">Outreach</p>
+            <div class="links"><a href="#">LinkedIn ↗</a></div>
+          </article>
+          <article class="member placeholder">
+            <div class="avatar a3" aria-hidden="true">??</div>
+            <h3>Member Name</h3>
+            <p class="role">Sponsorship</p>
+            <div class="links"><a href="#">LinkedIn ↗</a></div>
+          </article>
+        </div>
+      </section>
+
+      <footer class="team-foot">
+        <p>BIOSPRINT 2027 · IEEE EMBS, BMSIT&amp;M · <a href="mailto:embs@bmsit.in">embs@bmsit.in</a> · <a href="index.html">Back to the event ↑</a></p>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

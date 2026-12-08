@@ -314,10 +314,10 @@ export function buildTerrain(opts = {}) {
     }
   }
 
-  // ---- Chapter 2: three Nether-style portals ----
+  // ---- Chapter 2: two Nether-style portals (tracks) ----
   {
-    const defs = [[-11, +6], [11, -6], [-11, -16]];
-    const caps = ['woolRed', 'woolOrange', 'woolBlue'];
+    const defs = [[-11, +6], [11, -8]];
+    const caps = ['woolRed', 'woolBlue'];
     defs.forEach(([dx, dz], i) => {
       const p = P(2, dx, dz);
       for (let k = 0; k < 4; k += 1) {
@@ -335,7 +335,7 @@ export function buildTerrain(opts = {}) {
 
   // ---- Chapter 3: pedestals, torches, lava ----
   {
-    [[-5.5, +7], [5.5, 0], [-5.5, -7]].forEach(([dx, dz], i) => {
+    [[-5.5, +9], [5.5, +3], [-5.5, -3], [5.5, -9]].forEach(([dx, dz], i) => {
       const p = P(3, dx, dz);
       map.fill(p.x - 1, 2, p.z - 1, p.x + 1, 2, p.z + 1, 'cobble');
       map.set(p.x, 3, p.z, 'obsidian');
@@ -395,7 +395,7 @@ export function buildTerrain(opts = {}) {
     map.set(c.x, 2, c.z, 'log');
     out.camp = { x: c.x, y: 2.6, z: c.z };
     lights.push({ x: c.x, y: 3, z: c.z, r: 11, power: 1.4 });
-    [-8, -4, 0, 4, 8].forEach((dz, i) => {
+    [-9, -6, -3, 0, 3, 6, 9].forEach((dz, i) => {
       const s = P(6, -7.5, dz);
       map.set(s.x, 2, s.z, 'log'); map.set(s.x, 3, s.z, 'log'); map.set(s.x, 4, s.z, 'planks');
       out.signs.push({ x: s.x, y: 4, z: s.z, i });
